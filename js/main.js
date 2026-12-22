@@ -1,17 +1,24 @@
 import { CONFIG } from '../config.js';
-import { $, esc, store, toast, dialog, KINDS } from './util.js';
+import { $, esc, store, toast, dialog, framed } from './util.js';
 import { DEMO, api, signIn, signOut, teacherIn, resetDemo } from './api.js';
 export const app = $('#app'); let clean = [], seq = 0;
 export const onLeave = (f) => clean.push(f);
 export const go = (h) => { if (location.hash === '#' + h) route(); else location.hash = h; };
 export const token = () => store.get('student');
 export function shell(html, { who = '', thin = false, role = 's' } = {}) {
-  app.innerHTML = `${demoBar()}<header class="top"><div><a class="brand" href="#${role}">${esc(CONFIG.name)}</a><span>${esc(who)}</span><button id="out">Sign out</button></div></header><main class="${thin ? 'thin' : ''}">${html}</main>`;
-  wireDemo(); $('#out').onclick = async () => { if (role === 't') signOut(); else { const t = token(); store.set('student', null); api('mt_s_out', { p_token: t }).catch(() => {}); } go('home'); };
+  app.innerHTML = `${demoBar()}<header class="top"><div><a class="brand" href="#${role}">${esc(CONFIG.name)}</a><span>${esc(who)}</span><button data-install hidden>Install app</button><button id="out">Sign out</button></div></header><main class="${thin ? 'thin' : ''}">${html}</main>`;
+  wireDemo(); wireInstall(); $('#out').onclick = async () => { if (role === 't') signOut(); else { const t = token(); store.set('student', null); store.set('home', null); api('mt_s_out', { p_token: t }).catch(() => {}); } go('home'); };
 }
 const demoBar = () => (DEMO ? `<div class="demo"><span>Preview with a made-up class. Nothing leaves this browser.</span><button data-as="t">Be the teacher</button><button data-as="s">Be a student</button><button data-as="x">Start over</button></div>` : '');
 function wireDemo() { document.querySelectorAll('[data-as]').forEach((b) => (b.onclick = async () => { const k = b.dataset.as; if (k === 'x') { await resetDemo(); signOut(); toast('Preview reset'); return go('home'); } if (k === 't') { await signIn(); return go('t'); } if (!token()) await demoStudent(); go('s'); })); }
 const demoStudent = async () => { const r = await api('mt_s_join', { p_code: 'NTM412', p_usn: 'SAMPLE24', p_name: '', p_pin: '1234' }); store.set('student', r.token); };
+/* the installable app */
+let prompt = null; const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; wireInstall(); }); addEventListener('appinstalled', () => { prompt = null; wireInstall(); toast('Installed'); });
+function wireInstall() { document.querySelectorAll('[data-install]').forEach((b) => { b.hidden = framed || installed(); b.onclick = async () => { if (prompt) { const p = prompt; prompt = null; p.prompt(); return; }
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/.test(navigator.userAgent); await dialog(`<h2>Install as an app</h2>${ios ? '<ol><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><p>Sign in once more inside the app.</p>' : and ? '<ol><li>Open this page in Chrome.</li><li>Tap the three dots at the top right.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>' : '<ol><li>Open this page in Chrome or Edge.</li><li>Click the install icon at the right end of the address bar, or open the menu and choose <b>Install</b>.</li></ol>'}<button class="btn main">Close</button>`); }; }); }
+if ('serviceWorker' in navigator && !framed && location.protocol === 'https:' || location.search === '?sw') navigator.serviceWorker?.register('sw.js').catch(() => {});
+
 export function fail(e) { if (e?.message === 'signed_out') { store.set('student', null); toast('Please sign in again', 1); return go('home'); } console.error(e); toast(e?.message || 'Something went wrong.', 1); }
 
 function front(code = '') {
@@ -21,8 +28,8 @@ function front(code = '') {
     <label class="f">Your name <small>Only needed the first time</small><input id="j-name" autocomplete="name" maxlength="80"></label>
     <label class="f">PIN, 4 to 6 digits <small>First time? Choose one and remember it.</small><input id="j-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required></label>
     <p class="err" id="j-err"></p><button class="btn main big">Enter</button>${DEMO ? '<small>Preview: class code NTM412, any USN, any PIN.</small>' : ''}</form></div>
-    <footer><button id="tl">Teacher sign in</button></footer></div>`;
-  wireDemo(); $('#tl').onclick = teacherLogin;
+    <footer><button id="tl">Teacher sign in</button> <button data-install hidden>Install app</button></footer></div>`;
+  wireDemo(); wireInstall(); $('#tl').onclick = teacherLogin;
   $('#join').onsubmit = async (e) => { e.preventDefault(); const b = $('#join .btn'); b.disabled = true; $('#j-err').textContent = '';
     try { const r = await api('mt_s_join', { p_code: $('#j-code').value, p_usn: $('#j-usn').value, p_name: $('#j-name').value, p_pin: $('#j-pin').value }); if (r.error) { $('#j-err').textContent = r.error; if (r.need) $('#j-name').focus(); } else { store.set('student', r.token); store.set('usn', $('#j-usn').value); store.set('code', $('#j-code').value); go('s'); } }
     catch (er) { $('#j-err').textContent = er.message; } b.disabled = false; };

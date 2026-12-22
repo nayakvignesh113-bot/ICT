@@ -5,7 +5,7 @@ import { shell, go, onLeave, fail } from './main.js';
 import { showAns, keyText } from './qview.js';
 import { parse } from './parse.js';
 import qrcode from './qrcode.js';
-const LIVEQ = ['mcq', 'multi', 'tf', 'num', 'text', 'match', 'order'];
+const LIVEQ = ['mcq', 'multi', 'tf', 'num', 'text', 'match', 'order']; // the picture and sorting kinds need more room than a live answer gives
 export function lobby(el, d) {
   const old = d.lives.filter((l) => l.phase === 'end' && l.steps), on = d.lives.find((l) => l.phase !== 'end');
   el.innerHTML = `<div class="stage"><h2 style="font-size:clamp(28px,5vw,46px)">Ask the whole class at once</h2><p>Project this screen. Students answer on their phones, so everybody takes part, not just the front row.</p><div class="row">${on ? `<a class="btn hi big" href="#t-live-${on.id}">Return to “${esc(on.title)}”</a>` : ''}<button class="btn big" id="nl">${on ? 'Start a new one' : 'Start a live class'}</button></div></div>${old.length ? `<section class="stack"><h2>Earlier live classes</h2><div class="list">${old.map((l) => `<div class="item"><div><b>${esc(l.title)}</b><br><span class="s">${when(l.created_at)}, ${plural(l.joined, 'student')}, ${plural(l.steps, 'question')}</span></div><a class="btn" href="#t-rep-${l.id}">Report</a></div>`).join('')}</div></section>` : ''}`;

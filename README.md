@@ -4,13 +4,18 @@ A classroom website for one teacher and any number of subjects. *Manthana* is Sa
 
 | You want to | Use | Does the job of |
 |---|---|---|
-| Give a test, any time or between set times | Test or quiz: 8 question types, time limit, random question sets, attempts | Quizizz, Socrative |
+| Give a test, any time or between set times | Test or quiz: 11 question types, time limit, random question sets, attempts | Quizizz, Socrative |
 | Teach with a video | Video with questions: it stops and asks, no skipping ahead | Edpuzzle |
 | Let students explore | Simulation with guiding questions (your virtual labs, PhET, GeoGebra) | PhET with POGIL |
 | Collect ideas | Idea board with votes, names hidden from classmates | Padlet |
 | Build recall | Flashcards | Quizlet |
 | Ask the whole class now | Live class: polls, word cloud, muddiest point, one-minute paper, vote–discuss–vote again, points game, "I am lost" button | Mentimeter, Kahoot |
 | Run the room | Random student, groups (random or mixed), think-pair-share timer | |
+| Decide which activity fits the moment | The guide: when to use each one, when not to, what to prepare, and a complete example to start from | |
+| Check a sketch, a classification or a solution | Label the diagram, Sort into groups, Find the mistake | |
+| Teach judgement | Case with decisions, Predict–observe–explain, Take a side | |
+| Let students teach each other | Peer review with your rubric, Students write the questions, Team task (PSIS) | Google Forms and shared documents |
+| Hear from everyone in two minutes | Exit ticket | |
 | Know if they are learning | Class verdict, what to teach again, sure-but-wrong answers, outcomes, students to talk to, CO attainment | |
 
 ## Set up (once)
@@ -25,6 +30,14 @@ Teacher logins are accounts that already exist in the Supabase project. To add a
 insert into mt_teachers(uid, name) select id, 'Their name' from auth.users where email = 'their@email';
 ```
 
+## As an app
+
+The site installs on Android, iPhone, Windows and Mac from the browser: use **Install app** at the top. New versions arrive by themselves. Without internet the app opens and flashcards already opened still work; everything else needs a connection.
+
+## Deleting a class
+
+Subject → Settings → *Delete this class for ever*. You must type its name. Activities, student work and live reports go with it, and so do students who are in none of your other classes. *Archive* hides a class and keeps everything.
+
 ## How marks stay honest
 
 Answer keys and marking stay on the server. A student's browser receives an answer only when your setting allows it. PINs are stored hashed, and five wrong tries lock that USN for ten minutes. Leaving the page during a test is counted and shown to you; it is not proof of copying. For marks that count, run the test in the room.
@@ -34,6 +47,6 @@ Answer keys and marking stay on the server. A student's browser receives an answ
 - The sample activities, with their answers, are in this public repository. Use them for practice. Write fresh questions for marks: those stay in your database.
 - Simulation pages must allow being shown inside another site. A link to open them in a new tab is always there.
 - YouTube videos must be Public or Unlisted and allow embedding. Google Drive videos cannot be paused by another site, so they do not work here.
-- Pictures are stored in the database, shrunk to 900 pixels.
+- Pictures are stored in the database, shrunk to about 1000 pixels.
 
 `js/qrcode.js` is by Kazuhiko Arase, MIT licence.

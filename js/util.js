@@ -11,17 +11,30 @@ export const L = (i) => String.fromCharCode(65 + i);
 export const when = (t) => (t ? new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 export const localInput = (t) => { if (!t) return ''; const d = new Date(t); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
 export const clock = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
-export const safeImg = (u) => (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u || '') || /^https:\/\//.test(u || '') ? u : '');
+export const safeImg = (u) => (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u || '') || /^https:\/\//.test(u || '') || /^[\w-]+\.(jpg|png)$/.test(u || '') ? u : '');
 export const safeUrl = (u) => (/^https?:\/\//.test(u || '') || /^[\w-]+(\/[\w.-]+)*\.(html|mp4|webm)$/.test(u || '') ? u : '');
 export const store = { get(k, d = null) { try { return JSON.parse(localStorage.getItem('mt.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { v == null ? localStorage.removeItem('mt.' + k) : localStorage.setItem('mt.' + k, JSON.stringify(v)); } catch {} } };
+export const MOMENTS = { before: 'Before class', during: 'During class', end: 'End of class', after: 'After class', exam: 'Before an exam' };
 export const KINDS = {
-  test: { name: 'Test or quiz', does: 'Marked by the site. Open for a set time or any time.', like: 'Quizizz, Socrative' },
-  video: { name: 'Video with questions', does: 'The video stops and asks. Students cannot skip ahead.', like: 'Edpuzzle' },
-  sim: { name: 'Simulation with questions', does: 'A virtual lab or PhET page beside guiding questions.', like: 'PhET with POGIL' },
-  board: { name: 'Idea board', does: 'Students post short notes and vote for the best.', like: 'Padlet' },
-  cards: { name: 'Flashcards', does: 'Quick recall before class or before an exam.', like: 'Quizlet' },
+  video: { name: 'Video with questions', does: 'The video stops and asks. No skipping ahead.', at: ['before', 'after'] },
+  poe: { name: 'Predict, observe, explain', does: 'Commit to a prediction, see what happens, explain the gap.', at: ['before', 'during'] },
+  team: { name: 'Team task', does: 'Small teams study a topic and hand in one answer.', at: ['before', 'after'], room: 1 },
+  label: { name: 'Label the diagram', does: 'Name the numbered parts of a picture.', at: ['during', 'exam'] },
+  sort: { name: 'Sort into groups', does: 'Put each item under the right heading.', at: ['during', 'exam'] },
+  mistake: { name: 'Find the mistake', does: 'Spot the wrong step in a worked solution.', at: ['during', 'exam'] },
+  side: { name: 'Take a side', does: 'Choose a position, defend it, change your mind if convinced.', at: ['during'], room: 1 },
+  sim: { name: 'Simulation with questions', does: 'A virtual lab or PhET page beside guiding questions.', at: ['during', 'after'] },
+  board: { name: 'Idea board', does: 'Short notes from everyone, with votes.', at: ['during'], room: 1 },
+  exit: { name: 'Exit ticket', does: 'What I learnt, what is unclear, how sure I am.', at: ['end'] },
+  test: { name: 'Test or quiz', does: 'Marked by the site. Open for a set time or any time.', at: ['after', 'exam'] },
+  case: { name: 'Case with decisions', does: 'Every choice leads somewhere, as it does at work.', at: ['after'] },
+  peer: { name: 'Peer review', does: 'Students mark each other’s work with your rubric.', at: ['after'], room: 1 },
+  write: { name: 'Students write the questions', does: 'They write, you approve, classmates answer.', at: ['exam'], room: 1 },
+  cards: { name: 'Flashcards', does: 'Quick recall. Works without internet once opened.', at: ['before', 'exam'] },
 };
-export const QT = { mcq: 'One right answer', multi: 'Several right answers', tf: 'True or false', num: 'Number', text: 'Word or phrase', match: 'Match the pairs', order: 'Put in order', open: 'Written answer (you mark)' };
+export const RUN = ['test', 'video', 'sim', 'exit', 'label', 'sort', 'mistake', 'case', 'poe']; // kinds made of questions
+export const QT = { mcq: 'One right answer', multi: 'Several right answers', tf: 'True or false', num: 'Number', text: 'Word or phrase', match: 'Match the pairs', order: 'Put in order', label: 'Label a picture', sort: 'Sort into groups', mistake: 'Find the wrong step', open: 'Written answer (you mark)' };
+export const QX = { say: 'Written answer (no marks)', scale: 'Rate from 1 to 5 (no marks)', step: 'Decision' };
 export const BLOOM = ['', 'Remember', 'Understand', 'Apply', 'Analyse', 'Evaluate', 'Create'];
 export const CONF = [[3, 'Sure'], [2, 'Think so'], [1, 'Guessing']];
 
