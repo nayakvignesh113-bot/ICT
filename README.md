@@ -18,6 +18,10 @@ A classroom website for one teacher and any number of subjects. *Manthana* is Sa
 | Hear from everyone in two minutes | Exit ticket | |
 | Know if they are learning | Class verdict, what to teach again, sure-but-wrong answers, outcomes, students to talk to, CO attainment | |
 
+## Question bank
+
+Subject → **Question bank** keeps your questions, with topic and tags, for all your subjects. Import an Excel sheet (one question per row, columns found by their headings: Question, A, B, C, D, Answer, Marks, CO, Bloom, Topic, Tags), a Word file (numbered questions, options a) b) c); a bold or highlighted option, or an `Answer: b` line, marks the right one), or a CSV. **Collect from my activities** copies in what you have already written; repeats are skipped. Make a test from chosen questions, or use **From the question bank** in any test, with *Pick at random*. Tests keep their own copy, so changing the bank never changes a test. Files are read on your device. Pictures inside Word files are not imported.
+
 ## Set up (once)
 
 1. **Database.** Supabase project → SQL Editor → new tab → paste `database/setup.sql` → Run, after putting your own login in its last lines. It only adds tables and functions whose names start with `mt_`, and it is safe to run again.

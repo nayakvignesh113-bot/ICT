@@ -12,7 +12,7 @@ export async function view(k, id, alive) {
   if (k === 'live') return (await import('./live.js')).host(id, alive);
   if (k === 'rep') return (await import('./live.js')).report(id, alive);
   if (k === 'res') return (await import('./insight.js')).results(id, alive);
-  if (k === 'sub') { const m = id.match(/^(.+?)(?:-(acts|live|learn|people))?$/); return subject(m[1], m[2] || 'acts', alive); }
+  if (k === 'sub') { const m = id.match(/^(.+?)(?:-(acts|bank|live|learn|people))?$/); return subject(m[1], m[2] || 'acts', alive); }
   return home(alive);
 }
 async function home(alive) {
@@ -38,10 +38,10 @@ export const status = (a) => { const t = Date.now(); return !a.published ? ['Dra
 async function subject(id, tab, alive) {
   const d = await T('subject', { p_id: id }); if (!alive()) return; const s = d.subject;
   shell(`<div class="row between"><div><h1>${esc(s.name)}</h1><span class="s">${esc(s.code)}</span></div><div class="row"><span class="tag hi" style="font-size:18px">Class code ${esc(s.join_code)}</span><button class="btn" id="inv">Invite students</button><button class="btn" id="set">Settings</button></div></div>
-    <nav class="tabs">${[['acts', 'Activities'], ['live', 'Live class'], ['learn', 'Are they learning?'], ['people', `Students (${d.students.length})`]].map(([k, n]) => `<a href="#t-sub-${id}-${k}" ${tab === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div id="tab" class="stack" style="gap:24px"></div>`, { role: 't' });
+    <nav class="tabs">${[['acts', 'Activities'], ['bank', 'Question bank'], ['live', 'Live class'], ['learn', 'Are they learning?'], ['people', `Students (${d.students.length})`]].map(([k, n]) => `<a href="#t-sub-${id}-${k}" ${tab === k ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div id="tab" class="stack" style="gap:24px"></div>`, { role: 't' });
   $('#set').onclick = async () => { if (await subjectForm(s, d)) subject(id, tab, alive); }; $('#inv').onclick = () => share(`Join my ${s.name} class.\n${DEMO && framed ? '' : link(s.join_code) + '\n'}Class code: ${s.join_code}\nUse your USN and choose a 4-digit PIN the first time.`);
   const el = $('#tab'), again = () => subject(id, tab, alive);
-  if (tab === 'learn') return (await import('./insight.js')).learn(el, d); if (tab === 'live') return (await import('./live.js')).lobby(el, d); if (tab === 'people') return people(el, d, again); return acts(el, d, again);
+  if (tab === 'bank') return (await import('./bank.js')).view(el, d, again); if (tab === 'learn') return (await import('./insight.js')).learn(el, d); if (tab === 'live') return (await import('./live.js')).lobby(el, d); if (tab === 'people') return people(el, d, again); return acts(el, d, again);
 }
 export const share = (text) => dialog(`<h2>Send this to your class</h2><textarea rows="6" id="sh">${esc(text)}</textarea><div class="row end"><button class="btn" value="">Close</button><button class="btn main" type="button" id="cp">Copy for WhatsApp</button></div>`, () => ($('#cp').onclick = () => navigator.clipboard.writeText($('#sh').value).then(() => toast('Copied'), () => { $('#sh').select(); toast('Press and hold to copy', 1); })));
 function acts(el, d, again) {

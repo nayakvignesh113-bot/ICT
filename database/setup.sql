@@ -458,6 +458,33 @@ declare v uuid:=mt_stu(p_token); a mt_acts:=mt_act_for(v,p_act); x text:=btrim(c
   else raise exception 'That is not possible here.'; end if;
   return mt_s_room(p_token,p_act); end $$;
 
+-- ---------------------------------------------------------------- question bank (one for each teacher)
+create table if not exists public.mt_bank(id uuid primary key default gen_random_uuid(), owner uuid not null references public.mt_teachers(uid) on delete cascade,
+  topic text not null default '', tags jsonb not null default '[]', q jsonb not null, created_at timestamptz not null default now());
+create index if not exists mt_bank_owner on public.mt_bank(owner);
+alter table public.mt_bank enable row level security;
+revoke all on public.mt_bank from public, anon, authenticated;
+
+create or replace function public.mt_t_bank() returns jsonb language plpgsql security definer set search_path=public,extensions,pg_temp as $$
+declare me uuid:=mt_me(); begin return (select coalesce(jsonb_agg(jsonb_build_object('id',id,'topic',topic,'tags',tags,'q',q) order by created_at desc,id),'[]') from mt_bank where owner=me); end $$;
+
+create or replace function public.mt_t_bank_save(p_rows jsonb) returns jsonb language plpgsql security definer set search_path=public,extensions,pg_temp as $$
+declare me uuid:=mt_me(); r jsonb; v uuid; g jsonb; n int:=0; begin
+  if jsonb_typeof(p_rows)<>'array' or jsonb_array_length(p_rows)>500 then raise exception 'Add at most 500 questions at a time.'; end if;
+  if length(p_rows::text)>6000000 then raise exception 'These questions are too large. Use fewer or smaller pictures.'; end if;
+  for r in select * from jsonb_array_elements(p_rows) loop
+    if btrim(coalesce(r->'q'->>'q',''))='' or coalesce(r->'q'->>'type','')='' then raise exception 'A question has no text.'; end if;
+    select coalesce(jsonb_agg(left(t,40)),'[]') into g from (select t from jsonb_array_elements_text(case when jsonb_typeof(r->'tags')='array' then r->'tags' else '[]' end) t limit 12) z;
+    v:=nullif(r->>'id','')::uuid;
+    if v is null then n:=n+1; insert into mt_bank(owner,topic,tags,q,created_at) values(me,left(coalesce(r->>'topic',''),80),g,r->'q',now()-n*interval '1 millisecond'); -- keeps the order of the file
+    else update mt_bank set topic=left(coalesce(r->>'topic',''),80),tags=g,q=r->'q' where id=v and owner=me; if not found then raise exception 'That question was not found.'; end if; end if;
+  end loop;
+  if (select count(*) from mt_bank where owner=me)>10000 then raise exception 'The bank is full: 10000 questions.'; end if;
+  return jsonb_build_object('n',jsonb_array_length(p_rows)); end $$;
+
+create or replace function public.mt_t_bank_del(p_ids jsonb) returns jsonb language plpgsql security definer set search_path=public,extensions,pg_temp as $$
+declare me uuid:=mt_me(); begin delete from mt_bank where owner=me and id in(select x::uuid from jsonb_array_elements_text(p_ids) x); return '{"ok":true}'; end $$;
+
 -- ---------------------------------------------------------------- who may call what
 do $$ declare f record; begin
   for f in select p.oid::regprocedure sig,p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'mt\_%' loop
